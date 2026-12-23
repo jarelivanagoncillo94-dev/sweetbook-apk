@@ -1,0 +1,38 @@
+name: Build Sweetbook APK
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Install ECJ & Android SDK 35
+        run: |
+          sudo apt-get update && sudo apt-get install -y ecj
+          sdkmanager "platforms;android-35" "build-tools;35.0.1"
+
+      - name: Run Unified Android Build
+        env:
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
+          ECJ_JAR: /usr/share/java/ecj.jar
+          SB_OUT: ${{ github.workspace }}/out
+        run: |
+          find . -name "*.sh" -exec chmod +x {} +
+          bash android/unified.sh all
+
+      - name: Upload Built APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: sweetbook-apks
+          path: out/**/*.apk
