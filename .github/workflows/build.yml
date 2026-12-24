@@ -20,7 +20,9 @@ jobs:
       - name: Install ECJ & Android SDK 35
         run: |
           sudo apt-get update && sudo apt-get install -y ecj
-          sdkmanager "platforms;android-35" "build-tools;35.0.1"
+          SDKMANAGER=$(find "$ANDROID_HOME" -name "sdkmanager" | head -n 1)
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.1"
 
       - name: Run Unified Android Build
         env:
