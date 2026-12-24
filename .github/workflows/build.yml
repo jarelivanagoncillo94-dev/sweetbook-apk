@@ -19,8 +19,7 @@ jobs:
 
       - name: Install ECJ & Android SDK 35
         run: |
-          python3 -c 'import urllib.request; u = "https://maven.org"; urllib.request.urlretrieve(u, "/tmp/ecj.jar")'
-          unzip -tq /tmp/ecj.jar
+          mvn dependency:copy -Dartifact=org.eclipse.jdt:ecj:3.39.0 -DoutputDirectory=/tmp
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" | head -n 1)
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
@@ -30,7 +29,7 @@ jobs:
         run: |
           SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           find . -name "*.sh" -exec chmod +x {} +
-          ANDROID_SDK_ROOT="$SDK_DIR" ECJ_JAR="/tmp/ecj.jar" SB_OUT="$GITHUB_WORKSPACE/out" bash android/unified.sh all
+          ANDROID_SDK_ROOT="$SDK_DIR" ECJ_JAR="/tmp/ecj-3.39.0.jar" SB_OUT="$GITHUB_WORKSPACE/out" bash android/unified.sh all
 
       - name: Upload Built APKs
         uses: actions/upload-artifact@v4
