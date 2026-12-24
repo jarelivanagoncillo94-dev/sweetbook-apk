@@ -20,18 +20,16 @@ jobs:
       - name: Install ECJ & Android SDK 35
         run: |
           sudo apt-get update && sudo apt-get install -y ecj
-          SDKMANAGER=$(find "$ANDROID_HOME" -name "sdkmanager" | head -n 1)
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER=$(find "$SDK_DIR" -name "sdkmanager" | head -n 1)
           yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
           "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.1"
 
       - name: Run Unified Android Build
-        env:
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
-          ECJ_JAR: /usr/share/java/ecj.jar
-          SB_OUT: ${{ github.workspace }}/out
         run: |
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           find . -name "*.sh" -exec chmod +x {} +
-          bash android/unified.sh all
+          ANDROID_SDK_ROOT="$SDK_DIR" ECJ_JAR="/usr/share/java/ecj.jar" SB_OUT="$GITHUB_WORKSPACE/out" bash android/unified.sh all
 
       - name: Upload Built APKs
         uses: actions/upload-artifact@v4
